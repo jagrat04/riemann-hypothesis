@@ -584,7 +584,7 @@ lemma New.OddPart.length_shaOdd_le_of_sq_lt {N : ℕ} [NeZero N] {E : Type} [Fie
   -- For each odd `ψ`, points `γ ψ i` with `i ≤ v_l(X)` detect the cocycles in
   -- `component l e ψ n`. The values of `z` at the points `b (σ u) (γ ψ i)` then detect `z`.
   have h_tot : φ N ≤ N := N.totient_le
-  have hl_big : N + e + 3 < l := by nlinarith
+  have hl_big : N + e + 3 < l := h_le_y.trans_lt ((Nat.le_self_pow two_ne_zero y).trans_lt hl_gt)
   obtain ⟨σ, b, h_split⟩ := exists_character_components h_sub l O he n
   have h_detect_pts : ∀ ψ : DirichletCharacter O N, cyclotomicPowDirichlet l e ψ cmConj = -1 →
       ∃ γ : Fin (X.factorization l + 1) → Gal(Ω/ℚ),
@@ -610,7 +610,9 @@ lemma New.OddPart.length_shaOdd_le_of_sq_lt {N : ℕ} [NeZero N] {E : Type} [Fie
     have h_four : (4 * φ N) • z = 0 :=
       h_kill_of_odd fun ψ hψ ↦ hγ ψ hψ _ (hz_comp ψ) fun i ↦ by simp [h_van']
     have h_pow : l ^ n • z = 0 := funext₂ fun g i ↦ nsmul_quot_eq_zero dvd_rfl (z g i)
-    have h_lt : 4 * φ N < l := by nlinarith
+    have h_lt : 4 * φ N < l :=
+      ((Nat.mul_le_mul_left 4 (h_tot.trans (by omega : N ≤ y))).trans
+        (by rw [sq]; exact Nat.mul_le_mul_right y (by omega))).trans_lt hl_gt
     have h_coprime : (l ^ n).Coprime (4 * φ N) :=
       .pow_left n (coprime_of_lt_prime out h_lt hl_prime.out)
     exact (nsmul_eq_zero_iff_of_coprime h_coprime).mp ⟨h_pow, h_four⟩
