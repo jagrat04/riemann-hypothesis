@@ -121,7 +121,7 @@ lemma le_pow_mul_of_le {β : ℝ} {N : ℕ} {V W I : ℝ} (hβ : 16 ≤ β) (hN 
   have h_error : 48 * β ^ (16 * N) * 16 ^ (9 * N) ≤ β ^ (50 * N) :=
     calc 48 * β ^ (16 * N) * 16 ^ (9 * N) ≤ β ^ 2 * β ^ (16 * N) * β ^ (9 * N) := by
           gcongr
-          nlinarith
+          exact (by norm_num : (48 : ℝ) ≤ 16 ^ 2).trans (pow_le_pow_left₀ (by positivity) hβ 2)
       _ ≤ β ^ (50 * N) := by
           rw [← pow_add, ← pow_add]
           exact pow_le_pow_right₀ hβ_one (by omega)
@@ -330,13 +330,14 @@ lemma IsLaplaceDatum.norm_laplaceIntegrand_le_mul_re_add (h_datum : IsLaplaceDat
     ‖l.laplaceIntegrand k j φ s‖ ≤ 2 * (l.laplaceIntegrand k j φ s).re + 12 * rexp (-100 * T) := by
   have hT_one : 1 ≤ T := by
     have h_card : (1 : ℝ) ≤ card n + card m := mod_cast Nat.add_pos_left Fintype.card_pos _
-    nlinarith
+    rw [hT]
+    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ h_card) h_log_β
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, T * ρ = 1e-13 := ⟨1e-13 / T, by field_simp⟩
   rcases le_total (‖noncompactPart ε (j s).1‖ ^ 2 + ‖noncompactPart η (j s).2‖ ^ 2) (ρ ^ 2) with
     h_near | h_far
   · -- By localization the value at `s` is also taken at a `t` with `j t` within `4 ρ` of `1`.
-    have hρ_pos : 0 < ρ := by nlinarith
-    have hρ_le : ρ ≤ 6⁻¹ := by nlinarith
+    have hρ_pos : 0 < ρ := (mul_pos_iff_of_pos_left (by positivity : 0 < T)).mp (by rw [hρ]; norm_num)
+    have hρ_le : ρ ≤ 6⁻¹ := by linarith [mul_le_mul_of_nonneg_right hT_one hρ_pos.le]
     obtain ⟨t, hθ, h_fst, h_snd⟩ : ∃ t : S,
         l.laplaceIntegrand k j φ s = l.laplaceIntegrand k j φ t ∧
         ‖(subOnePair j t).1‖ ≤ 4 * ρ ∧ ‖(subOnePair j t).2‖ ≤ 4 * ρ :=
